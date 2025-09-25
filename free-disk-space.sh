@@ -7,17 +7,17 @@ set -euo pipefail
 
 # Function to detect if we're running on a self-hosted runner
 is_self_hosted_runner() {
-    local is_self_hosted=false
+    local self_hosted_indicators=0
     
     echo "Checking runner environment..."
     
     # Method 1: Check for GitHub-hosted runner environment variables
     if [ -z "${RUNNER_ENVIRONMENT:-}" ]; then
         echo "❌ RUNNER_ENVIRONMENT not set (expected on GitHub-hosted runners)"
-        is_self_hosted=true
+        ((self_hosted_indicators++))
     elif [ "${RUNNER_ENVIRONMENT}" != "github-hosted" ]; then
         echo "❌ RUNNER_ENVIRONMENT is '${RUNNER_ENVIRONMENT}' (not 'github-hosted')"
-        is_self_hosted=true
+        ((self_hosted_indicators++))
     else
         echo "✅ RUNNER_ENVIRONMENT is 'github-hosted'"
     fi
@@ -25,7 +25,7 @@ is_self_hosted_runner() {
     # Method 2: Check for ImageOS environment variable (present on GitHub-hosted)
     if [ -z "${ImageOS:-}" ]; then
         echo "❌ ImageOS environment variable not found (expected on GitHub-hosted runners)"
-        is_self_hosted=true
+        ((self_hosted_indicators++))
     else
         echo "✅ ImageOS found: ${ImageOS}"
     fi
@@ -33,7 +33,7 @@ is_self_hosted_runner() {
     # Method 3: Check for typical GitHub-hosted runner directories
     if [ ! -d "/opt/hostedtoolcache" ]; then
         echo "❌ /opt/hostedtoolcache directory not found (expected on GitHub-hosted runners)"
-        is_self_hosted=true
+        ((self_hosted_indicators++))
     else
         echo "✅ /opt/hostedtoolcache directory found"
     fi
@@ -42,7 +42,7 @@ is_self_hosted_runner() {
     hostname=$(hostname)
     if [[ ! "$hostname" =~ ^(fv-az|fv-az[0-9]|GitHub-Actions-) ]]; then
         echo "❌ Hostname '$hostname' doesn't match GitHub-hosted runner pattern"
-        is_self_hosted=true
+        ((self_hosted_indicators++))
     else
         echo "✅ Hostname '$hostname' matches GitHub-hosted runner pattern"
     fi
@@ -51,7 +51,7 @@ is_self_hosted_runner() {
     current_user=$(whoami)
     if [ "$current_user" != "runner" ]; then
         echo "❌ Current user is '$current_user' (expected 'runner' on GitHub-hosted)"
-        is_self_hosted=true
+        ((self_hosted_indicators++))
     else
         echo "✅ Current user is 'runner'"
     fi
@@ -62,11 +62,16 @@ is_self_hosted_runner() {
             echo "✅ Azure VM metadata accessible (suggests GitHub-hosted runner)"
         else
             echo "❌ Azure VM metadata not accessible"
-            is_self_hosted=true
+            ((self_hosted_indicators++))
         fi
     fi
     
-    return $is_self_hosted
+    # If we have 3 or more indicators suggesting self-hosted, consider it self-hosted
+    if [ $self_hosted_indicators -ge 3 ]; then
+        return 0  # Self-hosted detected
+    fi
+
+    return 1  # Appears to be GitHub-hosted
 }
 
 echo "=============================================================================="
