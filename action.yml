@@ -1,0 +1,51 @@
+name: 'METplus Free Disk Space'
+description: 'Free up disk space on GitHub Actions runners by removing tools and packages that are not used by METplus workflows'
+author: 'dtcenter'
+branding:
+  icon: 'hard-drive'
+  color: 'blue'
+
+inputs:
+  remove-dotnet:
+    description: 'Remove .NET tools and packages'
+    required: false
+    default: 'true'
+  remove-android:
+    description: 'Remove Android SDK'
+    required: false
+    default: 'true'
+  remove-haskell:
+    description: 'Remove Haskell (GHC)'
+    required: false
+    default: 'true'
+  remove-codeql:
+    description: 'Remove CodeQL databases'
+    required: false
+    default: 'false'
+  remove-docker-images:
+    description: 'Remove Docker images'
+    required: false
+    default: 'true'
+  tool-cache:
+    description: 'Remove tool cache ($AGENT_TOOLSDIRECTORY)'
+    required: false
+    default: 'true'
+  swap-storage:
+    description: 'Remove swap storage'
+    required: false
+    default: 'false'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Free Disk Space
+      shell: bash
+      run: ${{ github.action_path }}/free-disk-space.sh
+      env:
+        REMOVE_DOTNET: ${{ inputs.remove-dotnet }}
+        REMOVE_ANDROID: ${{ inputs.remove-android }}
+        REMOVE_HASKELL: ${{ inputs.remove-haskell }}
+        REMOVE_CODEQL: ${{ inputs.remove-codeql }}
+        REMOVE_DOCKER_IMAGES: ${{ inputs.remove-docker-images }}
+        TOOL_CACHE: ${{ inputs.tool-cache }}
+        SWAP_STORAGE: ${{ inputs.swap-storage }}
