@@ -21,7 +21,7 @@ It's particularly useful for workflows that need extra disk space for building l
 ```yaml
 steps:
   - name: Free Disk Space
-    uses: your-org/free-disk-space-action@v1
+    uses: dtcenter/metplus-action-free-disk-space@v1
 ```
 
 ### Advanced Usage with Custom Options
@@ -29,7 +29,7 @@ steps:
 ```yaml
 steps:
   - name: Free Disk Space
-    uses: your-org/free-disk-space-action@v1
+    uses: dtcenter/metplus-action-free-disk-space@v1
     with:
       remove-dotnet: 'true'
       remove-android: 'true' 
