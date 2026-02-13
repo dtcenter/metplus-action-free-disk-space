@@ -40,7 +40,7 @@ is_self_hosted_runner() {
     
     # Method 4: Check hostname pattern (GitHub-hosted runners have specific patterns)
     hostname=$(hostname)
-    if [[ ! "$hostname" =~ ^(fv-az|fv-az[0-9]|GitHub-Actions-) ]]; then
+    if [[ ! "$hostname" =~ ^(fv-az|fv-az[0-9]|GitHub-Actions-|runner) ]]; then
         echo "❌ Hostname '$hostname' doesn't match GitHub-hosted runner pattern"
         ((self_hosted_indicators++))
     else
@@ -211,7 +211,13 @@ if [ "${REMOVE_DOCKER_IMAGES:-true}" = "true" ]; then
     
     echo "Removing Docker images..."
     docker image prune -af || echo "Docker cleanup failed"
-    
+
+    echo "Removing Docker build cache..."
+    docker builder prune -af
+
+    echo "Performing full Docker system prune..."
+    docker system prune -af
+
     echo "Docker images after cleanup:"
     docker images || echo "Docker not available"
 fi
