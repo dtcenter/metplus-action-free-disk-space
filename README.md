@@ -3,6 +3,17 @@
 This GitHub Action frees up disk space on GitHub Actions runners by removing unused tools and packages.
 It's particularly useful for workflows that need extra disk space for building large applications or processing large datasets.
 
+## Version History
+
+### v2
+
+- Adds additional Docker pruning
+- Fixes detection of self-hosted runners to match new hostname pattern for GitHub-hosted runners
+
+### v1
+
+- Initial release
+
 ## Features
 
 - Removes .NET tools and packages
